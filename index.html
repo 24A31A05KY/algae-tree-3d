@@ -518,9 +518,10 @@ for(let i=0;i<4;i++){
   const a=i*Math.PI/2+Math.PI/4;
   mesh(g,new CY(.14,.16,.05,16),mat(0x1f2823,{roughness:.85}),[Math.cos(a)*1.08,.025,Math.sin(a)*1.08]);
 }
-// Intake vent louvers around back/sides
+// Intake vent louvers around back/sides (excluding side intake pod & harvest drain port)
 for(let i=0;i<14;i++){
   const a=Math.PI*.32+i*(Math.PI*1.36/13);
+  if((a>1.12&&a<1.52)||(a>1.72&&a<2.06))continue;
   mesh(g,new BX(.14,.18,.04),mat(0x2a3931,{roughness:.7}),[Math.sin(a)*1.37,.24,Math.cos(a)*1.37],[0,a,0],true);
 }
 // Right-front Outside Air Intake Scoop & Dust Pre-Filter Pod
@@ -528,9 +529,9 @@ mesh(g,new CY(.13,.15,.16,24),metalMat(0x9fb0a8,.28),[1.41,.28,.36],[0,0,Math.PI
 mesh(g,new CY(.115,.115,.03,24),mat(0x1b2420,{roughness:.85}),[1.485,.28,.36],[0,0,Math.PI/2]); // dark intake mesh
 mesh(g,new CY(.12,.12,.22,20),mat(0x455850,{roughness:.75}),[1.26,.28,.36],[0,0,Math.PI/2]); // cylindrical foam pre-filter cartridge
 mesh(g,new CY(.045,.045,.12,14),metalMat(0xd4a84f,.3),[1.12,.29,.29],[0,.45,Math.PI/2]); // internal brass suction spigot
-// Internal chassis floor & divider ribs
+// Internal chassis floor & bay divider rib (clear of rear battery bay & front sensor wire)
 mesh(g,new CY(1.25,1.25,.05,40),mat(0xd7dfd9,{roughness:.6}),[0,.1,0]);
-mesh(g,new BX(.05,.22,.9),mat(0xc3cdc6,{roughness:.6}),[0,.2,-.1]);
+mesh(g,new BX(.05,.20,.52),mat(0xc3cdc6,{roughness:.6}),[.12,.19,-.02]);
 // Drain/harvest port on lower right-rear
 mesh(g,new CY(.09,.09,.16,20),metalMat(0xb8c2bd,.25),[1.32,.25,-.42],[0,0,Math.PI/2]);
 mesh(g,new CY(.11,.11,.04,20),mat(0x2f9e44,{roughness:.4}),[1.4,.25,-.42],[0,0,Math.PI/2]);
@@ -565,8 +566,8 @@ mesh(pumpBody,new CY(.13,.13,.22,20),metalMat(0xa5b2ab,.3),[.78,.29,.18],[0,0,Ma
 mesh(pumpBody,new CY(.05,.042,.18,16),metalMat(0xd4a84f,.28),[.92,.29,.22],[0,0,Math.PI/2]); // rear suction inlet barb
 const suctionStub=new THREE.CatmullRomCurve3([new V(.94,.29,.22),new V(1.04,.29,.25),new V(1.12,.29,.29)]);
 mesh(pumpBody,new THREE.TubeGeometry(suctionStub,10,.022,8,false),glass(.55),null,null,true);
-mesh(pumpBody,new CY(.055,.045,.22,16),metalMat(0xd4a84f,.28),[.24,.32,.18],[0,0,Math.PI/2]); // front brass pressure outlet
-const airStub=new THREE.CatmullRomCurve3([new V(.15,.32,.18),new V(.28,.44,.20),new V(.52,.58,.21)]);
+mesh(pumpBody,new CY(.055,.045,.20,16),metalMat(0xd4a84f,.28),[.28,.32,.26],[0,.35,Math.PI/2]); // front-side brass pressure outlet (clear of cooling fins)
+const airStub=new THREE.CatmullRomCurve3([new V(.22,.32,.26),new V(.46,.46,.30),new V(.76,.60,.28)]);
 mesh(pumpBody,new THREE.TubeGeometry(airStub,12,.024,8,false),glass(.55),null,null,true);
 hitbox(g,new BX(.95,.54,.68),[.62,.33,.20]);
 move(g,[2.35,1.15,1.0]);
@@ -680,9 +681,11 @@ coreLight.position.set(0,2.4,0);g.add(coreLight);
 const cultGlassMat=glass(.24);
 const cultGlass=mesh(g,lathe([[.35,1.01],[.58,1.08],[.78,1.28],[.84,1.56],[.84,3.32],[.76,3.62],[.54,3.84],[.28,3.93],[0,3.95]],48),cultGlassMat,[0,0,0],null,true);
 liqCol.renderOrder=1;cultGlass.renderOrder=3;
-// Stainless steel bottom & top sealing collars
-mesh(g,new CY(.85,.85,.12,48,1,true),metalMat(0xc8d0cb,.25),[0,1.18,0]);
+// Stainless steel bottom & top sealing collars + upper gas-collection neck into Gas Outlet Dome
+mesh(g,new CY(.85,.85,.18,48,1,true),metalMat(0xc8d0cb,.25),[0,1.11,0]);
 mesh(g,new CY(.72,.82,.10,48,1,true),metalMat(0xc8d0cb,.25),[0,3.68,0]);
+mesh(g,new CY(.22,.28,.56,32,1,true),cultGlassMat,[0,4.21,0],null,true);
+mesh(g,new CY(.26,.26,.08,28),metalMat(0xbcc6c0,.28),[0,4.49,0]);
 // Rising helical micro-bubbles
 const bubs=[];
 const bubMat=glass(.72);
@@ -788,8 +791,10 @@ mesh(solGrp,new BX(.06,.12,1.88),aluFrame,[-1.76,0,0]);
 mesh(solGrp,new BX(.06,.12,1.88),aluFrame,[1.76,0,0]);
 // Silicon cells & tempered glass
 mesh(solGrp,new THREE.PlaneGeometry(3.46,1.76),pmat(0xffffff,{map:solTex,roughness:.14,metalness:.25,clearcoat:1,clearcoatRoughness:.05}),[0,.046,0],[-Math.PI/2,0,0]);
-// Underside IP67 junction box
+// Underside IP67 junction box & gimbal yoke socket seating onto Mount arm swivel ball
 mesh(solGrp,new BX(.44,.11,.34),mat(0x232c27,{roughness:.6}),[0,-.1,0]);
+mesh(solGrp,new CY(.14,.18,.16,20),metalMat(0x7c8781,.32),[0,-.18,0]);
+mesh(solGrp,new BX(.34,.14,.10),metalMat(0x9ca7a1,.28),[0,-.19,0]);
 move(g,[0,4.85,0]);
 
 /* Physical Internal Plumbing, Wiring & Tools (visible assembled / X-ray, fades when exploded) */
@@ -800,18 +805,18 @@ function plumbMat(c,op){
   plumbMats.push({m,baseOp:op||.88});return m;
 }
 // 1. Outside Air Intake -> Pre-Filter Pod -> Pump Suction, then Pressurized Line -> Check-Valve -> Status Ring Manifold
-const intakeCurve=new THREE.CatmullRomCurve3([new V(1.52,.28,.36),new V(1.30,.28,.36),new V(1.12,.29,.29),new V(.92,.29,.22)]);
-plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(intakeCurve,18,.026,10,false),plumbMat(0x80f0ff,.68)));
-const airCurve=new THREE.CatmullRomCurve3([new V(.24,.32,.18),new V(.36,.50,.20),new V(.74,.68,.22),new V(1.14,.84,.22)]);
-plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(airCurve,22,.028,10,false),plumbMat(0x5ee7ff,.82)));
+const intakeCurve=new THREE.CatmullRomCurve3([new V(1.66,.28,.40),new V(1.48,.28,.36),new V(1.28,.28,.36),new V(1.12,.29,.29),new V(.92,.29,.22)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(intakeCurve,20,.026,10,false),plumbMat(0x80f0ff,.72)));
+const airCurve=new THREE.CatmullRomCurve3([new V(.28,.32,.26),new V(.52,.48,.30),new V(.86,.64,.26),new V(1.14,.84,.22)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(airCurve,22,.028,10,false),plumbMat(0x5ee7ff,.86)));
 const airValve=new THREE.Mesh(new CY(.045,.045,.09,12),plumbMat(0xd4a84f,1));
-airValve.position.set(.74,.68,.22);airValve.rotation.z=-.72;plumbingGroup.add(airValve);
+airValve.position.set(.86,.64,.26);airValve.rotation.z=-.68;plumbingGroup.add(airValve);
 
-// 2. Nutrient Suction Dip-Tube & Dosing Line (Tank bottom -> barb -> dosing valve -> chamber)
-const nutCurve=new THREE.CatmullRomCurve3([new V(-.56,.16,-.12),new V(-.56,.84,-.12),new V(-.42,.94,-.08),new V(-.24,.96,-.03),new V(-.12,1.06,0)]);
+// 2. Nutrient Suction Dip-Tube & Dosing Line (Tank bottom -> barb -> dosing valve -> chamber floor outside sparger ring)
+const nutCurve=new THREE.CatmullRomCurve3([new V(-.56,.16,-.12),new V(-.56,.84,-.12),new V(-.54,.96,-.12),new V(-.54,1.04,-.12)]);
 plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(nutCurve,26,.024,10,false),plumbMat(0x38b6ff,.78)));
 const nutValve=new THREE.Mesh(new CY(.042,.042,.07,12),plumbMat(0x284038,1));
-nutValve.position.set(-.42,.94,-.08);nutValve.rotation.z=1.3;plumbingGroup.add(nutValve);
+nutValve.position.set(-.55,.94,-.12);nutValve.rotation.z=.2;plumbingGroup.add(nutValve);
 
 // 3. Solar DC Power Conduit (Solar junction box -> Mast -> Frame rear channel -> Battery BMS -> Pump)
 const powerCurve=new THREE.CatmullRomCurve3([new V(0,6.02,0),new V(0,5.20,-.05),new V(0,4.10,-.88),new V(0,2.20,-.88),new V(0,.92,-.86),new V(0,.52,-.70)]);
@@ -823,8 +828,8 @@ plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(battToPumpCurve,14,.018,
 const sensorCurve=new THREE.CatmullRomCurve3([new V(0,1.12,.06),new V(0,.80,.26),new V(0,.54,.78),new V(0,.44,1.24)]);
 plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(sensorCurve,20,.018,8,false),plumbMat(0x3de6ff,.92)));
 
-// 5. Harvest Drain Pipe (Chamber floor -> Base tray -> Side Harvest Drain Spigot)
-const drainCurve=new THREE.CatmullRomCurve3([new V(.22,1.04,-.16),new V(.40,.72,-.24),new V(.85,.34,-.34),new V(1.38,.25,-.42)]);
+// 5. Harvest Drain Pipe (Chamber outer floor -> Base tray -> Side Harvest Drain Spigot)
+const drainCurve=new THREE.CatmullRomCurve3([new V(.54,1.04,-.24),new V(.66,.70,-.28),new V(.98,.34,-.36),new V(1.38,.25,-.42)]);
 plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(drainCurve,22,.028,10,false),plumbMat(0x2ecc71,.82)));
 
 /* Cinematic 3D Particle & Molecular Theatre */
@@ -899,10 +904,10 @@ for(let i=0;i<36;i++){
   airFX.add(d);airStreams.push(d);
 }
 const airTags=[
-  {label:"1. Outside Air Intake",pos:[1.62,.58,.48],col:"#80f0ff"},
-  {label:"2. Diaphragm Air Pump",pos:[.56,.54,.30],col:"#f5b942"},
-  {label:"3. Ring HEPA/Carbon Filter",pos:[1.28,1.18,.26],col:"#3de6ff"},
-  {label:"4. 36 CO₂ Micro-Holes",pos:[-.28,1.56,.44],col:"#5aff6e"}
+  {label:"1. Outside Air Intake",pos:[1.68,.52,.56],col:"#80f0ff"},
+  {label:"2. Diaphragm Air Pump",pos:[.40,.40,.58],col:"#f5b942"},
+  {label:"3. Ring HEPA/Carbon Filter",pos:[1.10,1.24,.10],col:"#3de6ff"},
+  {label:"4. 36 CO₂ Micro-Holes",pos:[-.38,1.62,.44],col:"#5aff6e"}
 ].map(function(s){
   const tg=makeTag(s.label,s.col);
   const wRatio=tg.sp.scale.x/.23;
@@ -1920,7 +1925,7 @@ function smooth(t){return t*t*(3-2*t)}
         sp.position.copy(nutCurve.getPoint(pr/.82));
       }else{
         const k=(pr-.82)/.18;
-        sp.position.set(-.12+Math.sin(k*6+sp.userData.si)*.18,1.06+k*.85,Math.cos(k*6+sp.userData.si)*.18);
+        sp.position.set(-.54+Math.sin(k*6+sp.userData.si)*.18,1.04+k*.85,-.12+Math.cos(k*6+sp.userData.si)*.18);
       }
     });
     nutTags.forEach(function(tg){tg.mat.opacity=fxNutOp*.94});
