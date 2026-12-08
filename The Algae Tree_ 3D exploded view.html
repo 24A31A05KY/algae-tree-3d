@@ -462,9 +462,9 @@ const vCap=new THREE.Mesh(new THREE.BoxGeometry(8.85,.18,7.65),vCapMat);vCap.pos
 /* Model construction helpers */
 const model=new THREE.Group();scene.add(model);
 const parts=[],movers=[],guideLines=[];
-function part(id,name,col,does,inside,note){
+function part(id,name,col,does,inside,helps,note){
   const g=new THREE.Group();
-  g.userData={id,name,col,does,inside,note:note||""};
+  g.userData={id,name,col,does,inside,helps:helps||"",note:note||""};
   model.add(g);parts.push(g);return g;
 }
 function move(o,d){
@@ -505,9 +505,10 @@ const CY=THREE.CylinderGeometry, SP=THREE.SphereGeometry, BX=THREE.BoxGeometry;
 
 /* 1. Base housing */
 let g=part("base","Base housing",0xf1f4f2,
-  "The foot of the unit. Air enters through lower intake vents, and the electronics and nutrient supply sit shielded inside, out of direct sun.",
-  "A molded chassis tray, nutrient tank bay, air pump mount, battery cradle, controller wiring, and a side drain port for harvesting.",
-  "Tip: Selecting the tank, pump, or battery while assembled turns this housing translucent so you can see inside.");
+  "The protective foot of the unit. Fresh ambient air is drawn through lower intake vents, while electronics and nutrient supplies sit shielded from sunlight.",
+  "A molded chassis tray, nutrient tank bay, air pump cradle, LiFePO₄ battery bay, controller wiring, and a side harvest drain spigot.",
+  "Air enters through 14 radial intake louvers; internal silicone tubing routes air and nutrients upward, while a drain pipe carries ripe algae out to your filter cloth or drying tray.",
+  "Tip: Selecting the tank, pump, or battery while assembled turns this housing translucent so you can inspect the internal pipes and parts.");
 const baseShellMats=[];
 function baseWhite(extra){const m=whiteMat(Object.assign({side:THREE.DoubleSide,transparent:true,opacity:1},extra||{}));baseShellMats.push(m);return m}
 // Sculpted outer body
@@ -532,8 +533,9 @@ move(g,[0,0,0]);
 
 /* 2. Nutrient tank */
 g=part("tank","Nutrient tank",0x2a7fa8,
-  "Stores water with dissolved nutrients (nitrogen, phosphorus and trace minerals) and feeds them to the culture as the algae grow.",
-  "Clear water mixed with fertiliser salts, graduation marks, a threaded cap, and a feed barb.");
+  "Stores dechlorinated water mixed with essential growth nutrients (nitrogen, phosphorus, potassium, magnesium, and iron) and feeds them into the culture.",
+  "A graduated reservoir bottle, internal suction dip-tube, threaded cap, brass hose barb, and translucent dosing feed line.",
+  "A dip-tube draws nutrient soup from the bottom through the brass barb and dosing valve into the chamber—providing Nitrogen for DNA/proteins, Phosphorus for ATP energy, Magnesium for chlorophyll, and Iron for electron flow.");
 mesh(g,lathe([[0,.12],[.36,.12],[.43,.17],[.43,.56],[.33,.66],[.18,.70],[.18,.76]],36),glass(.36),[-.56,0,-.12]);
 const nutrientLiq=mesh(g,lathe([[0,.14],[.34,.14],[.39,.18],[.39,.52],[0,.52]],32),pmat(0x2890c2,{transparent:true,opacity:.82,roughness:.12,clearcoat:.8}),[-.56,0,-.12]);
 mesh(g,new CY(.435,.435,.32,32,1,true,-Math.PI*.35,Math.PI*.7),new THREE.MeshBasicMaterial({map:tankGradTex,transparent:true,depthWrite:false}),[-.56,.37,-.12],[0,0.4,0],true);
@@ -547,8 +549,9 @@ move(g,[-2.35,1.45,-.75]);
 
 /* 3. Air pump */
 g=part("pump","Air pump",0x2b3a33,
-  "Pushes air through a porous diffuser stone at the bottom of the chamber. Rising bubbles supply CO₂ and keep every cell circulating in the light.",
-  "A compact DC motor, ribbed diaphragm compressor head, vibration-damping feet, intake filter, and brass air nozzle.");
+  "Draws ambient CO₂-rich air from inside the base and compresses it through silicone tubing and an inline check-valve into the bottom air stone.",
+  "A vibration-isolated DC motor, ribbed diaphragm compressor head, intake micro-filter, and brass pressure nozzle.",
+  "Pushing air nonstop through the porous air stone mixes every cell into the light (preventing shading or sinking), delivers CO₂ for sugar-making, and flushes out excess oxygen.");
 const pumpBody=new THREE.Group();g.add(pumpBody);
 mesh(pumpBody,new BX(.58,.06,.44),mat(0x1a221e,{roughness:.9}),[.58,.14,.18]); // rubber pad
 mesh(pumpBody,new BX(.52,.28,.38),mat(0x2e3d35,{roughness:.45,metalness:.35}),[.58,.31,.18]);
@@ -562,8 +565,9 @@ move(g,[2.35,1.15,1.0]);
 
 /* 4. Battery pack */
 g=part("batt","Battery pack",0xe8743b,
-  "Stores solar electricity gathered during the day so the air pump, sensors, and dusk lighting keep running seamlessly at night.",
-  "Four cylindrical LiFePO₄ cells in a retention cradle, a green BMS protection circuit board, and a power connector.");
+  "Stores solar electricity gathered during the day so the air pump, sensors, and dusk lighting keep running seamlessly after sunset.",
+  "Four cylindrical LiFePO₄ cells in a retention cradle, a green BMS protection circuit board, and power harness leads.",
+  "Receives DC power down the solar mast cable through the charge controller and supplies steady power to the air pump, pH/temp sensors, and LED ring so the culture never stalls at night.");
 for(let c=0;c<4;c++){
   mesh(g,new CY(.085,.085,.36,20),mat(0xe8743b,{roughness:.38}),[-.24+c*.16,.31,-.70]);
 }
@@ -576,8 +580,9 @@ move(g,[1.85,1.25,-2.15]);
 
 /* 5. Display screen */
 g=part("scr","Display screen",0x3de6ff,
-  "Shows live readings including CO₂ intake, culture temperature, and health status so passers-by can see the tree working in real time.",
-  "A colour OLED panel behind anti-glare glass, mounted on a microcontroller PCB with pin headers.");
+  "Shows live readings including CO₂ intake, water temperature (target 20–30°C), and pH health (target 7–9) so passers-by see the tree working in real time.",
+  "A colour OLED panel behind anti-glare glass, mounted on a microcontroller PCB wired to the submerged sensor probe.",
+  "Reads live signals via the cyan telemetry wire from the chamber's submerged pH/temperature probe, helping operators spot overheating, pH drift, or nutrient crashes early.");
 mesh(g,new BX(1.12,.56,.1),mat(0xdce5e0,{roughness:.35,metalness:.1}),[0,.44,1.32]);
 mesh(g,new BX(1.02,.48,.04),mat(0x0b161b,{roughness:.2}),[0,.44,1.36]);
 const scrGlowMat=new THREE.MeshStandardMaterial({map:screenTex,emissiveMap:screenTex,emissive:0xffffff,emissiveIntensity:.75,roughness:.18,metalness:.05});
@@ -591,8 +596,9 @@ move(g,[0,.15,1.9]);
 
 /* 6. Lid and status ring */
 g=part("lid","Lid and status ring",0x3de6ff,
-  "Seals the base housing and seats the algae capsule. Its glowing cyan ring communicates system health at a glance.",
-  "A stepped white deck, EPDM rubber O-ring gasket, polycarbonate LED diffuser ring, and a central porous air stone.");
+  "Seals the base housing, carries the culture chamber, and routes air, nutrients, sensor wires, and harvest drainage cleanly through sealed bulkheads.",
+  "A stepped white deck, EPDM rubber O-ring gasket, polycarbonate LED diffuser ring, and a central porous ceramic air stone.",
+  "Its porous air stone breaks pumped air into tiny CO₂ micro-bubbles while the rubber O-ring seals out wild bacteria and fungi that could contaminate the algae.");
 mesh(g,lathe([[0,.83],[1.30,.83],[1.32,.88],[1.26,.94],[.92,.95],[.86,1.02],[.76,1.02],[.76,.92],[0,.92]],56),whiteMat());
 mesh(g,new THREE.TorusGeometry(.81,.035,12,48),mat(0x1f2522,{roughness:.85}),[0,.96,0],[Math.PI/2,0,0]); // rubber O-ring
 const statusRingMat=mat(0x3de6ff,{emissive:0x1ed4f2,emissiveIntensity:1.1,roughness:.18,metalness:.05});
@@ -606,8 +612,9 @@ move(g,[0,.78,0]);
 
 /* 7. Algae culture chamber */
 g=part("cult","Algae culture chamber",0x2f9e44,
-  "The living core of the tree. Sunlight passes through the borosilicate capsule into the dense green culture, where algae absorb CO₂ and release oxygen.",
-  "Living Chlorella or Spirulina algae in nutrient water, an internal quartz light guide, and rising CO₂ micro-bubbles.");
+  "The living core (a closed photobioreactor). Sunlight passes through the borosilicate glass so chlorophyll can combine CO₂ and water into sugar and oxygen.",
+  "Living Chlorella or Spirulina algae in nutrient soup, a central quartz pH/temp sensor & grow-light probe, and rising CO₂ bubbles.",
+  "Unlike open ponds, this sealed glass vessel blocks dust, rain, and wild microbes while letting red and blue light inside and allowing easy 1–2 week biomass harvests.");
 const cultPart=g;
 const ctMat=pmat(0xffffff,{map:algaeTex,transparent:true,opacity:.94,roughness:.18,clearcoat:.5});
 // Liquid column with curved bottom and realistic headspace meniscus at y=3.32
@@ -643,8 +650,9 @@ move(g,[0,1.65,0]);
 
 /* 8. Frame shell (solid thick-walled extruded arc) */
 g=part("frame","Frame shell",0xf1f4f2,
-  "A sculpted structural shell wrapping the back of the capsule. It protects the glass, reflects stray sunlight back into the culture, and frames the front viewing window.",
-  "Thick-walled white ABS housing with beveled edges and an inner satin-white reflective liner.");
+  "A sculpted structural shell wrapping the back of the capsule. It protects the glass, bounces stray light back in, and shields cells from harsh over-exposure.",
+  "Thick-walled white ABS housing with beveled edges, an inner reflective liner, and an enclosed rear power-cable channel.",
+  "Prevents intense direct midday sun from bleaching delicate chlorophyll while neatly routing the solar power cable down the back into the battery bay.");
 const arcShape=new THREE.Shape();
 const rOut=1.06, rIn=.95, a0=Math.PI*.82, a1=Math.PI*2.18; // open in front (+Z)
 arcShape.absarc(0,0,rOut,a0,a1,false);
@@ -662,8 +670,9 @@ move(g,[0,1.65,-1.95]);
 
 /* 9. Name band */
 g=part("band","Name band",0x3de6ff,
-  "Locks the top of the frame shell and displays the glowing emblem so the tree stays visible and legible at dusk.",
-  "A solid chamfered white collar ring with an electroluminescent cyan nameplate.");
+  "Locks the top of the frame shell tightly onto the capsule and displays the glowing emblem so the tree stays visible at dusk.",
+  "A solid chamfered white collar ring with an electroluminescent cyan nameplate powered from the base controller.",
+  "Acts as a mechanical locking collar keeping the glass vessel aligned and sealed at the top headspace where freshly generated oxygen collects.");
 const bandMat=pmat(0xffffff,{map:bandTex,emissiveMap:bandEmissiveTex,emissive:0xffffff,emissiveIntensity:.55,roughness:.28,clearcoat:.4});
 const bm=mesh(g,new CY(1.06,1.06,.50,56,1,true),bandMat,[0,4.22,0]);
 bm.rotation.y=Math.PI;
@@ -673,8 +682,9 @@ move(g,[0,2.65,0]);
 
 /* 10. Gas outlet dome */
 g=part("dome","Gas outlet dome",0x8a9a92,
-  "The exhaust hood at the top. Oxygen-rich air escapes safely through fine perforations that block dust, rain, and insects.",
-  "A perforated brushed dome, an internal stainless mesh liner, a tiny brass check-valve, and rising O₂ mist.");
+  "The one-way exhaust hood at the top. Newly formed oxygen escapes safely so gas pressure never builds up inside the sealed capsule.",
+  "A perforated brushed dome, an internal fine stainless-steel mesh liner, and a central brass one-way check-valve.",
+  "Excess trapped oxygen can poison algae cells; the check-valve and fine mesh let clean O₂ out while blocking insects, dust, and airborne contamination from getting in.");
 const domeOuterMat=mat(0xffffff,{map:domeTex,bumpMap:domeBump,bumpScale:.018,roughness:.42,metalness:.35,transparent:true,opacity:1});
 mesh(g,new CY(.46,1.04,.68,48,1,true),domeOuterMat,[0,4.82,0]);
 mesh(g,new CY(.44,.98,.64,32,1,true),metalMat(0x526159,.55),[0,4.80,0],null,true); // inner mesh liner
@@ -694,8 +704,9 @@ move(g,[0,3.45,0]);
 
 /* 11. Mount arm */
 g=part("arm","Mount arm",0x8a9a92,
-  "A brushed aluminium stalk that lifts the solar panel above the exhaust dome and lets it tilt cleanly toward the sun.",
-  "A bolted mounting flange, tubular aluminium mast, machined swivel gimbal joint, and hidden power cable.");
+  "A brushed aluminium stalk that lifts the solar panel clear of the exhaust dome and lets it tilt toward peak sunlight.",
+  "A bolted mounting flange, hollow tubular aluminium mast, machined swivel gimbal joint, and internal DC power conduit.",
+  "Carries the insulated solar power cable cleanly from the panel's underside junction box down through the mast without exposing wiring to rain.");
 mesh(g,new CY(.26,.30,.06,24),metalMat(0xb0bab4,.32),[0,5.20,0]); // base flange
 for(let b=0;b<4;b++){
   const ba=b*Math.PI/2+Math.PI/4;
@@ -709,8 +720,9 @@ move(g,[0,4.15,0]);
 
 /* 12. Solar panel */
 g=part("sol","Solar panel",0x1b2f5a,
-  "Converts sunlight into electricity to run the air pump, sensors, display, and night battery without any grid connection.",
-  "Monocrystalline silicon wafers, anti-reflective tempered glass, an anodised aluminium frame, and an IP67 junction box.");
+  "Converts sunlight into DC electricity to run the air pump, sensors, display, and night battery without any grid connection.",
+  "Monocrystalline silicon wafers, silver collector busbars, anti-reflective tempered glass, an aluminium frame, and an IP67 junction box.",
+  "Photons free electrons across the silicon wafers; silver busbars gather the current into the junction box and send it down the mast cable to charge the battery.");
 const solGrp=new THREE.Group();
 solGrp.position.set(0,6.12,0);
 solGrp.rotation.set(-.28,.24,.15);
@@ -727,6 +739,39 @@ mesh(solGrp,new THREE.PlaneGeometry(3.46,1.76),pmat(0xffffff,{map:solTex,roughne
 // Underside IP67 junction box
 mesh(solGrp,new BX(.44,.11,.34),mat(0x232c27,{roughness:.6}),[0,-.1,0]);
 move(g,[0,4.85,0]);
+
+/* Physical Internal Plumbing, Wiring & Tools (visible assembled / X-ray, fades when exploded) */
+const plumbingGroup=new THREE.Group();scene.add(plumbingGroup);
+const plumbMats=[];
+function plumbMat(c,op){
+  const m=mat(c,{transparent:true,opacity:op||.88,roughness:.3,metalness:.15,depthWrite:(op||1)>.9});
+  plumbMats.push({m,baseOp:op||.88});return m;
+}
+// 1. Silicone Air Line (Pump brass outlet -> inline check valve -> Lid porous air stone)
+const airCurve=new THREE.CatmullRomCurve3([new V(.24,.32,.18),new V(.12,.45,.10),new V(.04,.64,.04),new V(0,.84,0)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(airCurve,22,.028,10,false),plumbMat(0x5ee7ff,.72)));
+const airValve=new THREE.Mesh(new CY(.045,.045,.09,12),plumbMat(0xd4a84f,1));
+airValve.position.set(.12,.45,.10);airValve.rotation.z=.5;plumbingGroup.add(airValve);
+
+// 2. Nutrient Suction Dip-Tube & Dosing Line (Tank bottom -> barb -> dosing valve -> chamber)
+const nutCurve=new THREE.CatmullRomCurve3([new V(-.56,.16,-.12),new V(-.56,.84,-.12),new V(-.42,.94,-.08),new V(-.24,.96,-.03),new V(-.12,1.06,0)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(nutCurve,26,.024,10,false),plumbMat(0x38b6ff,.78)));
+const nutValve=new THREE.Mesh(new CY(.042,.042,.07,12),plumbMat(0x284038,1));
+nutValve.position.set(-.42,.94,-.08);nutValve.rotation.z=1.3;plumbingGroup.add(nutValve);
+
+// 3. Solar DC Power Conduit (Solar junction box -> Mast -> Frame rear channel -> Battery BMS -> Pump)
+const powerCurve=new THREE.CatmullRomCurve3([new V(0,6.02,0),new V(0,5.20,-.05),new V(0,4.10,-.88),new V(0,2.20,-.88),new V(0,.92,-.86),new V(0,.52,-.70)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(powerCurve,36,.026,10,false),plumbMat(0xf59e0b,.92)));
+const battToPumpCurve=new THREE.CatmullRomCurve3([new V(.15,.48,-.65),new V(.42,.35,-.25),new V(.62,.30,.10)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(battToPumpCurve,14,.018,8,false),plumbMat(0xef4444,.9)));
+
+// 4. Submerged Sensor Probe Telemetry Wire (Quartz probe -> Lid -> Display PCB)
+const sensorCurve=new THREE.CatmullRomCurve3([new V(0,1.12,.06),new V(0,.80,.26),new V(0,.54,.78),new V(0,.44,1.24)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(sensorCurve,20,.018,8,false),plumbMat(0x3de6ff,.92)));
+
+// 5. Harvest Drain Pipe (Chamber floor -> Base tray -> Side Harvest Drain Spigot)
+const drainCurve=new THREE.CatmullRomCurve3([new V(.22,1.04,-.16),new V(.40,.72,-.24),new V(.85,.34,-.34),new V(1.38,.25,-.42)]);
+plumbingGroup.add(new THREE.Mesh(new THREE.TubeGeometry(drainCurve,22,.028,10,false),plumbMat(0x2ecc71,.82)));
 
 /* Cinematic 3D Particle & Molecular Theatre */
 const fxRoot=new THREE.Group();scene.add(fxRoot);
@@ -938,18 +983,41 @@ for(let i=0;i<12;i++){
   battFX.add(p);battPulses.push(p);
 }
 
-// 7. Act VIII: Harvest Biomass Stream out of drain port into Food / Biofuel / Cleanup
+// 7. Act VIII: Harvest Biomass Stream + Mesh Filter Cone & Collection Beaker
 const harvestDrops=[];
 const harvMat=new THREE.MeshBasicMaterial({color:0x1aff5c,transparent:true,opacity:0});
 for(let i=0;i<14;i++){
-  const d=new THREE.Mesh(new SP(.068,12,12),harvMat);
-  d.userData={phase:i/14,spread:(i%3-1)*.18};
+  const d=new THREE.Mesh(new SP(.062,12,12),harvMat);
+  d.userData={phase:i/14,spread:(i%3-1)*.08};
   harvestFX.add(d);harvestDrops.push(d);
 }
-const harvTag=makeTag("Harvest Drain Port","#45f088");
-harvTag.sp.scale.set(.85,.23,1);
-harvTag.sp.position.set(1.75,.95,-.42);
+// 3D Harvesting Tools beside the drain port: Glass Beaker + Mesh Cloth Strainer + Concentrated Biomass
+const harvBeakerMat=pmat(0xd8f5ff,{transparent:true,opacity:0,roughness:.08,clearcoat:1,depthWrite:false,side:THREE.DoubleSide});
+const harvBeaker=new THREE.Mesh(lathe([[.0,.02],[.30,.02],[.32,.05],[.32,.26],[.34,.28]],24),harvBeakerMat);
+harvBeaker.position.set(1.98,0,-.42);harvestFX.add(harvBeaker);
+const harvMeshMat=mat(0xe6ece8,{transparent:true,opacity:0,roughness:.85,wireframe:true});
+const harvStrainer=new THREE.Mesh(new CY(.33,.08,.14,18,3,true),harvMeshMat);
+harvStrainer.position.set(1.98,.25,-.42);harvestFX.add(harvStrainer);
+const harvPasteMat=mat(0x1db94a,{emissive:0x0f752c,emissiveIntensity:.7,transparent:true,opacity:0,roughness:.45});
+const harvPaste=new THREE.Mesh(new CY(.18,.08,.07,16),harvPasteMat);
+harvPaste.position.set(1.98,.22,-.42);harvestFX.add(harvPaste);
+const harvWaterMat=pmat(0x63d5ff,{transparent:true,opacity:0,roughness:.1});
+const harvWater=new THREE.Mesh(new CY(.29,.29,.09,20),harvWaterMat);
+harvWater.position.set(1.98,.07,-.42);harvestFX.add(harvWater);
+
+const harvTag=makeTag("Drain Spigot -> Mesh Filter","#45f088");
+harvTag.sp.scale.set(.95,.24,1);
+harvTag.sp.position.set(1.92,.98,-.42);
 harvestFX.add(harvTag.sp);
+
+// Sensor telemetry pulses (Act VII: Probe -> Display PCB)
+const sensorPulses=[];
+const sensorPulseMat=new THREE.MeshBasicMaterial({color:0x3de6ff,transparent:true,opacity:0});
+for(let i=0;i<6;i++){
+  const p=new THREE.Mesh(new SP(.048,8,8),sensorPulseMat);
+  p.userData={phase:i/6};
+  battFX.add(p);sensorPulses.push(p);
+}
 
 // Subtle 3D selection indicator arrow (points straight down onto the active part, never occluded by housings)
 const selArrow=new THREE.Group();
@@ -1045,6 +1113,7 @@ function show(g,keepCinema){
     '<div class="nav"><button type="button" id="prevP" title="Previous part">←</button><button type="button" id="nextP" title="Next part">→</button></div></div>'+
     '<p><b>What it does.</b> '+d.does+'</p>'+
     '<p><b>What’s inside.</b> '+d.inside+'</p>'+
+    (d.helps?'<p><b>How it connects & helps.</b> '+d.helps+'</p>':'')+
     '<p style="font-size:.82rem;opacity:.7;margin-top:8px">Part '+idx+' of '+parts.length+'</p>'+noteHtml;
   document.getElementById("prevP").onclick=function(){show(parts[(idx-2+parts.length)%parts.length])};
   document.getElementById("nextP").onclick=function(){show(parts[idx%parts.length])};
@@ -1101,25 +1170,25 @@ const ACTS=[
     keys:[["#52eb74","1 → 2 → 4 Exponential Division"],["#4fffbe","50% of Global O₂"],["#d5ddd8","Closed Photobioreactor"]]
   },
   {
-    id:"solar", badge:"Act II / IX · Solar Energy", title:"Capturing Light into Electricity",
-    text:"Sunlight carries energy. Photons hit the monocrystalline silicon cells, freeing electrons along the silver busbars and sending clean electricity down the mast into the battery pack.",
-    dur:7.0, th0:.68, th1:.32, ph0:.78, ph1:.94, r0:9.5, r1:7.2, tx:0, ty0:5.5, ty1:6.05, tz:0,
-    explode:0, dusk:false, xrayBase:false, mito:0, mol:0, conv:0, kitchen:0, solar:1, air:0, nut:0, o2:0, batt:0, harv:0, domeGhost:0, part:"sol",
-    keys:[["#ffe066","Sunlight Photons"],["#66f0ff","Silicon Electron Flow"],["#e8743b","Battery Charging"]]
+    id:"solar", badge:"Act II / IX · Solar Energy & Conduit", title:"Panel, Busbars & Mast Power Cable",
+    text:"Sunlight strikes the silicon wafers, freeing electrons across the silver busbars. The IP67 junction box sends DC current down the mast cable and rear frame channel straight into the battery BMS.",
+    dur:7.5, th0:.68, th1:.32, ph0:.78, ph1:.98, r0:9.5, r1:7.8, tx:0, ty0:5.5, ty1:4.2, tz:0,
+    explode:0, dusk:false, xrayBase:true, mito:0, mol:0, conv:0, kitchen:0, solar:1, air:0, nut:0, o2:0, batt:0, harv:0, domeGhost:0, part:"sol",
+    keys:[["#ffe066","Sunlight Photons"],["#00f5ff","Silicon Busbars"],["#f59e0b","Mast Cable → Battery BMS"]]
   },
   {
-    id:"air", badge:"Act III / IX · Air & Mixing", title:"CO₂ Delivery & Nonstop Mixing",
-    text:"Air containing carbon dioxide enters through the base vents. The diaphragm pump forces bubbles up through a porous stone, mixing every cell into the light and spreading nutrients evenly.",
-    dur:7.5, th0:.32, th1:-.45, ph0:1.08, ph1:1.18, r0:7.8, r1:5.8, tx:0, ty0:1.1, ty1:.55, tz:0,
+    id:"air", badge:"Act III / IX · Air Pump, Tubing & Stone", title:"How CO₂ Air Enters & Mixes",
+    text:"Air enters through the base intake vents into the diaphragm air pump. It travels up the silicone air tube, passes a one-way brass check-valve, and exits the porous ceramic stone as fine CO₂ bubbles that keep every cell swirling in the light.",
+    dur:8.5, th0:.32, th1:-.42, ph0:1.08, ph1:1.18, r0:7.8, r1:5.6, tx:.15, ty0:1.1, ty1:.65, tz:0,
     explode:0, dusk:false, xrayBase:true, mito:0, mol:0, conv:.7, kitchen:0, solar:0, air:1, nut:0, o2:0, batt:0, harv:0, domeGhost:0, part:"pump",
-    keys:[["#5ce1ff","CO₂ Air Bubbles"],["#8eff6e","Prevents Shading & Sinking"]]
+    keys:[["#00e5ff","Air Vents → Pump → Silicone Tube"],["#d4a84f","Check-Valve & Air Stone"],["#5aff6e","Stops Shading & Sinking"]]
   },
   {
-    id:"nut", badge:"Act IV / IX · Growth Soup", title:"Essential Nutrients: N, P, Mg & Fe",
-    text:"Sugar alone cannot build a living cell. Dissolved nitrogen builds proteins and DNA, phosphorus powers ATP energy, magnesium centers every chlorophyll ring, and iron moves electrons during photosynthesis.",
-    dur:8.5, th0:-.45, th1:-.95, ph0:1.14, ph1:1.18, r0:6.0, r1:4.8, tx:-.55, ty0:.85, ty1:.65, tz:-.1,
+    id:"nut", badge:"Act IV / IX · Dip-Tube & Growth Soup", title:"How Nutrients Enter the Culture",
+    text:"Dechlorinated water and dissolved salts sit in the graduated nutrient tank. A suction dip-tube draws Nitrogen for DNA, Phosphorus for ATP energy, Magnesium for chlorophyll, and Iron for electron flow through the dosing valve right into the chamber.",
+    dur:9.0, th0:-.42, th1:-.95, ph0:1.14, ph1:1.18, r0:6.0, r1:4.9, tx:-.45, ty0:.85, ty1:.68, tz:-.08,
     explode:0, dusk:false, xrayBase:true, mito:0, mol:0, conv:0, kitchen:0, solar:0, air:0, nut:1, o2:0, batt:0, harv:0, domeGhost:0, part:"tank",
-    keys:[["#38b6ff","N Nitrogen"],["#c07dff","P Phosphorus (ATP)"],["#52eb74","Mg Chlorophyll"],["#ffb347","Fe Iron & Trace"]]
+    keys:[["#00b4ff","N Protein/DNA"],["#d946ef","P ATP Energy"],["#22ff66","Mg Chlorophyll"],["#ff8c00","Fe Electron Flow"]]
   },
   {
     id:"kitchen", badge:"Act V / IX · The Tiny Kitchen", title:"Chlorophyll & Ideal Conditions",
@@ -1136,18 +1205,18 @@ const ACTS=[
     keys:[["#ff5a3c","CO₂ Carbon"],["#3b9eff","H₂O Water"],["#ffd43b","hν Light"],["#ffcf48","Sugar Fuel"],["#4fffbe","O₂ Released"]]
   },
   {
-    id:"dusk", badge:"Act VII / IX · Venting & Night Mode", title:"Oxygen Exhaust & Dusk Sensing",
-    text:"Too much trapped oxygen harms cells, so it vents cleanly through the insect-proof dome mesh. At dusk, battery power runs the pump, pH and temperature display, and glowing status ring to guard against culture crashes.",
-    dur:8.5, th0:.32, th1:-.10, ph0:1.08, ph1:1.28, r0:6.8, r1:5.6, tx:0, ty0:3.8, ty1:.32, tz:.45,
+    id:"dusk", badge:"Act VII / IX · Sensors, Exhaust & Dusk", title:"Oxygen Check-Valve, Probes & Night Power",
+    text:"Excess oxygen vents safely out the dome's one-way brass check-valve and insect mesh. Inside the chamber, a submerged sensor probe wires live temperature and pH readings to the OLED screen, powered at night by the battery.",
+    dur:9.0, th0:.32, th1:-.10, ph0:1.08, ph1:1.28, r0:6.8, r1:5.6, tx:0, ty0:3.8, ty1:.32, tz:.45,
     explode:0, dusk:true, xrayBase:true, mito:0, mol:0, conv:0, kitchen:0, solar:0, air:0, nut:0, o2:1, batt:1, harv:0, domeGhost:1, part:"scr",
-    keys:[["#6dffd0","O₂ Safely Vented"],["#ff984f","Battery Night Power"],["#3de6ff","CO₂ · Temp · pH Guard"]]
+    keys:[["#2effc3","O₂ Check-Valve & Mesh"],["#3de6ff","Submerged pH/Temp Probe"],["#ff7b00","Battery Night Power"]]
   },
   {
-    id:"harvest", badge:"Act VIII / IX · Harvest & Uses", title:"From Deep Green Bloom to Fuel & Food",
-    text:"After one to two weeks, when growth peaks in deep green, biomass is harvested through the drain port—filtered or dried into nutritious Spirulina food, biofuel oil, omega-three medicine, and wastewater cleanup—leaving starter cells for the next batch.",
-    dur:9.0, th0:.55, th1:1.35, ph0:1.18, ph1:1.22, r0:6.0, r1:5.2, tx:1.1, ty0:.55, ty1:.35, tz:-.35,
-    explode:0, dusk:false, xrayBase:false, mito:0, mol:0, conv:0, kitchen:0, solar:0, air:0, nut:0, o2:0, batt:0, harv:1, domeGhost:0, part:"base",
-    keys:[["#3be066","Drain Port Harvest"],["#ffd43b","Biofuel & Oils"],["#5ce1ff","Wastewater & CO₂ Capture"]]
+    id:"harvest", badge:"Act VIII / IX · Drain Pipe & Filter Tools", title:"Harvesting With Drain Port & Mesh Filter",
+    text:"After one to two weeks of dense deep-green growth, an internal drain pipe carries algae out the side spigot onto a fine cloth or mesh filter—catching concentrated Spirulina paste for food, biofuel oil, or wastewater cleanup while leaving starter cells inside.",
+    dur:9.5, th0:.55, th1:1.25, ph0:1.14, ph1:1.18, r0:6.2, r1:5.4, tx:1.25, ty0:.55, ty1:.42, tz:-.38,
+    explode:0, dusk:false, xrayBase:true, mito:0, mol:0, conv:0, kitchen:0, solar:0, air:0, nut:0, o2:0, batt:0, harv:1, domeGhost:0, part:"base",
+    keys:[["#1aff5c","Internal Drain Pipe → Spigot"],["#e6ece8","Fine Mesh Filter Cloth"],["#63d5ff","Filtered Water vs Biomass"]]
   },
   {
     id:"finale", badge:"Act IX / IX · Complete System", title:"Twelve Parts, One Living Machine",
@@ -1330,6 +1399,7 @@ function startCinema(fromGesture){
 function stopCinema(){
   if(!cineActive)return;
   cineActive=false;cinePaused=false;cineManualPan=false;
+  fxMitoOp=fxSolarOp=fxAirOp=fxNutOp=fxConvOp=fxKitOp=fxMolOp=fxO2Op=fxBattOp=fxHarvOp=0;
   stopSpeech();
   cineBtn.setAttribute("aria-pressed","false");
   stage.classList.remove("cinema");
@@ -1545,6 +1615,13 @@ function smooth(t){return t*t*(3-2*t)}
     }
   }
 
+  // Physical plumbing & wiring visible when assembled, fading cleanly when exploded
+  const plumbAlpha=Math.max(0,1-cur*3.5);
+  plumbingGroup.visible=plumbAlpha>.02;
+  if(plumbingGroup.visible){
+    plumbMats.forEach(function(pm){pm.m.opacity=pm.baseOp*plumbAlpha});
+  }
+
   // Smooth explosion interpolation
   cur+=(tgt-cur)*(reduce?1:.09);
   movers.forEach(function(m){m.o.position.copy(m.base).addScaledVector(m.dir,cur)});
@@ -1710,47 +1787,44 @@ function smooth(t){return t*t*(3-2*t)}
     elecMat.opacity=fxSolarOp;
     pulseMat.opacity=fxSolarOp;
     powerPulses.forEach(function(p){
-      const pr=(p.userData.phase+tClock*.62)%1;
-      if(pr<.82){
-        p.position.set(0,6.05-(pr/.82)*5.1,0);
-      }else{
-        const k=(pr-.82)/.18;
-        p.position.set(0,.95-k*.62,-k*.68);
-      }
+      const pr=(p.userData.phase+tClock*.45)%1;
+      p.position.copy(powerCurve.getPoint(pr));
     });
   }
 
-  // Air/CO2 Intake through base vents -> pump -> chamber (Act III)
+  // Air/CO2 Intake through base vents -> pump -> silicone tube -> porous air stone (Act III)
   fxAirOp+=((cineActive&&cineAct?cineAct.air:0)-fxAirOp)*.1;
   airFX.visible=fxAirOp>.02;
   if(airFX.visible){
-    airDotMat.opacity=fxAirOp*.92;
+    airDotMat.opacity=fxAirOp*.95;
     airStreams.forEach(function(d){
-      const pr=(d.userData.phase+tClock*.5)%1;
-      if(pr<.42){
-        const k=pr/.42;
+      const pr=(d.userData.phase+tClock*.42)%1;
+      if(pr<.32){
+        const k=pr/.32;
         const rad=1.95-k*1.35;
         d.position.set(Math.sin(d.userData.ang)*rad,.24+k*.08,Math.cos(d.userData.ang)*rad);
+      }else if(pr<.78){
+        const k=(pr-.32)/.46;
+        d.position.copy(airCurve.getPoint(k));
       }else{
-        const k=(pr-.42)/.58;
-        d.position.set(.58*(1-k),.32+k*.95,.18*(1-k));
+        const k=(pr-.78)/.22;
+        d.position.set(Math.sin(k*12+d.userData.ang)*.22,.96+k*1.4,Math.cos(k*12+d.userData.ang)*.22);
       }
     });
   }
 
-  // Nutrient Soup (N, P, Mg, Fe) from Nutrient Tank (Act IV)
-  fxNutOp+=((cineActive&&cineAct?cineAct.nut:0)-fxNutOp)*.1;
-  nutFX.visible=fxNutOp>.02;
+  // Nutrient Soup (N, P, Mg, Fe) drawn up Tank dip-tube -> dosing valve -> chamber (Act IV)
+  fxNutOp+=((cineActive&&cineAct?cineAct.nut:0)-fxNutOp)*.18;
+  nutFX.visible=fxNutOp>.05;
   if(nutFX.visible){
     nutIons.forEach(function(sp){
-      sp.userData.mat.opacity=fxNutOp*.95;
-      const pr=(sp.userData.phase+tClock*.42)%1;
-      if(pr<.38){
-        const k=pr/.38;
-        sp.position.set(-.56+k*.18,.32+k*.46,-.12);
+      sp.userData.mat.opacity=fxNutOp*.96;
+      const pr=(sp.userData.phase+tClock*.38)%1;
+      if(pr<.82){
+        sp.position.copy(nutCurve.getPoint(pr/.82));
       }else{
-        const k=(pr-.38)/.62;
-        sp.position.set(-.38*(1-k),.78+Math.sin(k*Math.PI)*.25+k*.95,-.12*(1-k));
+        const k=(pr-.82)/.18;
+        sp.position.set(-.12+Math.sin(k*6+sp.userData.si)*.18,1.06+k*.85,Math.cos(k*6+sp.userData.si)*.18);
       }
     });
     nutTags.forEach(function(tg){tg.mat.opacity=fxNutOp*.94});
@@ -1776,27 +1850,41 @@ function smooth(t){return t*t*(3-2*t)}
   battFX.visible=fxBattOp>.02;
   if(battFX.visible){
     battPulseMat.opacity=fxBattOp*.95;
+    sensorPulseMat.opacity=fxBattOp*.95;
     battPulses.forEach(function(p){
       const pr=(p.userData.phase+tClock*.65)%1;
       if(p.userData.target===0){
         p.position.set(0,.34+Math.sin(pr*Math.PI)*.18,-.70+pr*2.02);
       }else if(p.userData.target===1){
-        p.position.set(pr*.58,.32,-.70+pr*.88);
+        p.position.copy(battToPumpCurve.getPoint(pr));
       }else{
         p.position.set(Math.sin(pr*Math.PI)*.45,.36+pr*.55,-.70+pr*1.9);
       }
     });
+    sensorPulses.forEach(function(p){
+      const pr=(p.userData.phase+tClock*.55)%1;
+      p.position.copy(sensorCurve.getPoint(pr));
+    });
   }
 
-  // Act VIII: Harvest Biomass Stream out of drain port
-  fxHarvOp+=((cineActive&&cineAct?cineAct.harv:0)-fxHarvOp)*.1;
-  harvestFX.visible=fxHarvOp>.02;
+  // Act VIII: Internal Drain Pipe -> Spigot -> Mesh Cloth Filter -> Beaker
+  fxHarvOp+=((cineActive&&cineAct?cineAct.harv:0)-fxHarvOp)*.18;
+  harvestFX.visible=fxHarvOp>.05;
   if(harvestFX.visible){
-    harvMat.opacity=fxHarvOp*.92;
-    harvTag.mat.opacity=fxHarvOp*.94;
+    harvMat.opacity=fxHarvOp*.95;
+    harvTag.mat.opacity=fxHarvOp*.95;
+    harvBeakerMat.opacity=fxHarvOp*.36;
+    harvMeshMat.opacity=fxHarvOp*.72;
+    harvPasteMat.opacity=fxHarvOp*.92;
+    harvWaterMat.opacity=fxHarvOp*.65;
     harvestDrops.forEach(function(d){
-      const pr=(d.userData.phase+tClock*.48)%1;
-      d.position.set(1.42+pr*1.35,.26-Math.pow(pr,1.5)*.22,-.42+d.userData.spread*pr);
+      const pr=(d.userData.phase+tClock*.42)%1;
+      if(pr<.55){
+        d.position.copy(drainCurve.getPoint(pr/.55));
+      }else{
+        const k=(pr-.55)/.45;
+        d.position.set(1.38+k*.60,.25+Math.sin(k*Math.PI)*.06-k*.04,-.42+d.userData.spread*Math.sin(k*Math.PI));
+      }
     });
   }
 
